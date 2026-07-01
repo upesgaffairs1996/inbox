@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>UPESG INBOX</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+body{
+  margin:0;
+  padding:20px;
+  background:#1f3c88;
+  font-family:'Poppins',sans-serif;
+}
+
+.container{
+    max-width:700px;
+    margin:40px auto;
+    padding:20px;
+    background: transparent;
+}
+
+h1{
+  text-align: center;
+  color:#ffd700;
+  font-family:'Cinzel',serif;
+  font-size:46px;
+  text-shadow:2px 2px 5px rgba(0,0,0,.35);
+}
+
+.subtitle{
+  text-align: center;
+color: white;
+  font-size:18px;
+  margin-bottom:20px;
+}
+
+.search{
+  display:flex;
+  gap:10px;
+}
+
+input{
+  flex:1;
+  padding:15px;
+  border:1px solid #ccc;
+  border-radius:30px;
+  font-size:18px;
+}
+
+button{
+  padding:15px 25px;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  background:#FFD700;
+  color:#1f3c88;
+  font-size:18px;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#f8c400;
+  transform:translateY(-2px);
+  box-shadow:0 5px 15px rgba(0,0,0,0.25);
+}
+
+.card{
+  margin-top:15px;
+  padding:15px;
+  border-radius:12px;
+}
+
+.manifs{
+  background:#dceeff;
+}
+
+.rants{
+  background:#ffd9eb;
+}
+
+.safe{
+  background:#fff6b3;
+}
+
+.type{
+  font-weight:700;
+  font-size:16px;
+}
+
+.meta{
+  color:#555;
+  font-size:12px;
+  margin-top:5px;
+  margin-bottom:10px;
+}
+
+.message{
+    font-size:15px;
+    line-height:1.6;
+    overflow:hidden;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:5;
+}
+
+.message.expanded{
+    display:block;
+}
+
+.seeMore{
+    background:none;
+    border:none;
+    color:#1f3c88;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    padding:4px 0;
+    margin-top:8px;
+    margin-left:auto;
+    display:block;
+    box-shadow:none;
+    transition:0.2s;
+}
+
+.seeMore:hover{
+    transform:scale(1.2);
+}
+
+.counter{
+  margin-top:15px;
+  margin-bottom:15px;
+  font-weight:600;
+  color:white;
+  font-size:18px;
+}
+
+.empty{
+  text-align:center;
+  margin-top:40px;
+  font-size:20px;
+  color:white;
+  font-weight:600;
+}
+
+.loading{
+  text-align:center;
+  margin-top:20px;
+  color:#FFD700;
+  font-size:20px;
+  font-weight:bold;
+  display:none;
+}
+
+.search{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.search input{
+    flex:1;
+}
+
+.search button{
+    width:140px;
+    flex-shrink:0;
+}
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width:768px){
+
+    body{
+        padding:15px;
+    }
+
+    .container{
+        width:100%;
+        max-width:100%;
+        margin:10px auto;
+        padding:15px;
+        box-sizing:border-box;
+    }
+
+    h1{
+        font-size:34px;
+    }
+
+    .subtitle{
+        font-size:15px;
+    }
+
+.search{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+}
+
+.search input{
+    width:80%;
+    max-width:400px;
+}
+
+.search button{
+    width:80%;
+    max-width:400px;
+}
+
+    input{
+        font-size:16px;
+        padding:14px;
+    }
+
+    button{
+        font-size:18px;
+        padding:14px;
+    }
+
+    h2{
+        font-size:30px !important;
+        text-align:center;
+    }
+
+    .counter{
+        font-size:18px;
+        text-align:center;
+    }
+
+    .card{
+        padding:15px;
+    }
+
+    .type{
+        font-size:18px;
+    }
+
+    .meta{
+        font-size:13px;
+    }
+
+    .empty{
+        font-size:18px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1> UPESG INBOX</h1>
+
+<div class="subtitle">
+MESSAGES UPDATE AUTOMATICALLY
+</div>
+
+<div class="search">
+
+<input
+id="code"
+placeholder="Enter your code">
+
+<button
+id="searchBtn"
+onclick="search()">
+SEARCH
+</button>
+
+</div>
+
+<div
+id="loading"
+class="loading">
+Loading...
+</div>
+
+<div id="results"></div>
+
+</div>
+
+<script>
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbzvDZj_y4brhWkwAd0incf7n7ZeLOpgJME9AGM1caa0I9dRJQ3j6CkUYCTl7lUr-VRB9w/exec";
+
+let currentCode = "";
+
+async function search() {
+
+  currentCode =
+    document.getElementById("code")
+    .value
+    .trim();
+
+  if(!currentCode) return;
+
+  const loading =
+    document.getElementById("loading");
+
+  const btn =
+    document.getElementById("searchBtn");
+
+  const results =
+    document.getElementById("results");
+
+  loading.style.display = "block";
+  btn.disabled = true;
+
+  try {
+
+    const res = await fetch(
+      API_URL +
+      "?code=" +
+      encodeURIComponent(currentCode)
+    );
+
+    const data = await res.json();
+
+    loading.style.display = "none";
+    btn.disabled = false;
+
+    if(!data.success){
+
+      results.innerHTML =
+      "<div class='empty'> Invalid Code</div>";
+
+      return;
+    }
+
+    let html = `
+<h2 style="
+color:white;
+font-size:28px;
+font-weight:600;
+margin-bottom:8px;
+text-align:center;
+">
+${data.to}
+</h2>
+      <div class="counter">
+      ${data.count} message(s) found
+      </div>
+    `;
+
+    if(data.count === 0){
+
+      html += `
+      <div class="empty">
+      hehe no messages yet 🥹
+      </div>
+      `;
+
+      results.innerHTML = html;
+      return;
+    }
+
+data.messages.forEach((msg,index) => {
+
+      let cls = "";
+
+      if(msg.type === "MANIFS")
+        cls = "manifs";
+
+      if(msg.type === "RANTS")
+        cls = "rants";
+
+      if(msg.type === "SAFE")
+        cls = "safe";
+
+      html += `
+      <div class="card ${cls}">
+
+      <div class="type">
+      ${msg.type}
+      </div>
+
+      <div class="meta">
+      ${msg.timestamp}<br>
+      From: ${msg.from}
+      </div>
+
+<div class="message" id="msg${index}">
+${msg.message.replace(/\n/g,"<br>")}
+</div>
+
+${
+msg.message.length > 220
+? `<button class="seeMore" onclick="toggleMessage(${index}, this)">▼</button>`
+: ""
+}
+
+      </div>
+      `;
+    });
+
+    results.innerHTML = html;
+
+  } catch(err){
+
+    loading.style.display = "none";
+    btn.disabled = false;
+
+results.innerHTML =
+"<div class='empty'> Unable to load inbox.<br><br>Please try again in a few seconds.</div>";
+
+console.error(err);
+
+    console.error(err);
+  }
+}
+
+function toggleMessage(index, btn){
+
+    const msg = document.getElementById("msg" + index);
+
+    if(msg.classList.contains("expanded")){
+        msg.classList.remove("expanded");
+        btn.innerHTML = "▼";
+    }else{
+        msg.classList.add("expanded");
+        btn.innerHTML = "▲";
+    }
+
+}
+
+setInterval(() => {
+
+  if(currentCode){
+    search();
+  }
+
+}, 30000);
+
+</script>
+
+</body>
+</html>
